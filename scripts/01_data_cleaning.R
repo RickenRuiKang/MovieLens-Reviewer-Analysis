@@ -16,8 +16,6 @@ recommendations <- read_csv("data/raw/user_recommendation_history.csv")
 
 
 
-# how to commit your work : tpye     git pull origin main      into your Terminal 
-
 
 
 # check the dataset dimensions 
@@ -222,3 +220,154 @@ yearly_summary <- ratings_clean %>%
   )
 
 print(yearly_summary, n = Inf)
+
+
+
+
+# --------------------------------------------------
+# Prepare Valid Rating Dataset
+# --------------------------------------------------
+
+# Purpose:
+# Create a dataset containing only valid movie ratings
+# for our main regression analysis.
+
+# Remove missing ratings, invalid ratings (-1),
+# and completely identical duplicate records.
+
+# Retain possible rating updates for further investigation.
+
+ratings_valid <- all_ratings %>%
+  filter(rating %in% seq(0.5, 5, 0.5)) %>%
+  distinct()
+
+dim(ratings_valid)
+summary(ratings_valid$rating)
+
+
+# --------------------------------------------------
+# Prepare Movie Information Dataset
+# --------------------------------------------------
+
+# Replace missing genres with "Unknown" instead
+# of removing movies with incomplete information.
+
+movies_clean <- movies %>%
+  mutate(genres = replace_na(genres, "Unknown"))
+
+dim(movies_clean)
+
+
+
+# --------------------------------------------------
+# Prepare User Beliefs Dataset
+# --------------------------------------------------
+
+# Approximately 98.8% of elicitation records received
+# no response (isSeen = -1).
+
+# Retain actual responses from users who have either
+# watched or not watched the selected movie.
+
+# Convert unavailable rating and certainty values
+# encoded as -1 into NA.
+
+beliefs_clean <- beliefs %>%
+  filter(isSeen %in% c(0, 1)) %>%
+  mutate(
+    userElicitRating = na_if(userElicitRating, -1),
+    userPredictRating = na_if(userPredictRating, -1),
+    userCertainty = na_if(userCertainty, -1)
+  ) %>%
+  distinct()
+
+dim(beliefs_clean)
+
+
+
+# --------------------------------------------------
+# Prepare Recommendation Dataset
+# --------------------------------------------------
+
+# Purpose:
+# Examine the movies recommended by the platform
+# and their system-predicted ratings.
+
+# Convert the Unix timestamp into a readable
+# datetime variable and remove exact duplicates.
+
+recommendations_clean <- recommendations %>%
+  mutate(
+    tstamp = as.POSIXct(
+      tstamp,
+      origin = "1970-01-01",
+      tz = "UTC"
+    )
+  ) %>%
+  distinct()
+
+dim(recommendations_clean)
+
+colSums(is.na(recommendations_clean))
+
+summary(recommendations_clean$predictedRating)
+
+# --------------------------------------------------
+# Summary of Prepared Datasets
+# --------------------------------------------------
+
+dataset_summary <- tibble(
+  dataset = c(
+    "ratings_valid",
+    "movies_clean",
+    "beliefs_clean",
+    "recommendations_clean"
+  ),
+  rows = c(
+    nrow(ratings_valid),
+    nrow(movies_clean),
+    nrow(beliefs_clean),
+    nrow(recommendations_clean)
+  ),
+  columns = c(
+    ncol(ratings_valid),
+    ncol(movies_clean),
+    ncol(beliefs_clean),
+    ncol(recommendations_clean)
+  )
+)
+
+View(dataset_summary)
+
+
+
+
+# --------------------------------------------------
+# Export Prepared Datasets
+# --------------------------------------------------
+
+# Save processed datasets separately from raw data.
+# This allows team members to access the same datasets
+# without repeating the initial preparation process.
+
+dir.create("data/cleaned",
+           recursive = TRUE,
+           showWarnings = FALSE)
+
+write_csv(ratings_valid,
+          "data/cleaned/ratings_valid.csv")
+
+write_csv(movies_clean,
+          "data/cleaned/movies_clean.csv")
+
+write_csv(beliefs_clean,
+          "data/cleaned/beliefs_clean.csv")
+
+write_csv(recommendations_clean,
+          "data/cleaned/recommendations_clean.csv")
+
+
+
+
+
+
