@@ -2,17 +2,17 @@
 install.packages("tidyverse")
 library(tidyverse)
 
-movies <- read_csv("data/raw/movies.csv")
+movies <- read_csv("../data/raw/movies.csv")
 
-ratings <- read_csv("data/raw/user_rating_history.csv")
+ratings <- read_csv("../data/raw/user_rating_history.csv")
 
-additional_ratings <- read_csv("data/raw/ratings_for_additional_users.csv")
+additional_ratings <- read_csv("../data/raw/ratings_for_additional_users.csv")
 
-beliefs <- read_csv("data/raw/belief_data.csv")
+beliefs <- read_csv("../data/raw/belief_data.csv")
 
-elicitation <- read_csv("data/raw/movie_elicitation_set.csv")
+elicitation <- read_csv("../data/raw/movie_elicitation_set.csv")
 
-recommendations <- read_csv("data/raw/user_recommendation_history.csv")
+recommendations <- read_csv("../data/raw/user_recommendation_history.csv")
 
 
 
@@ -350,21 +350,21 @@ View(dataset_summary)
 # This allows team members to access the same datasets
 # without repeating the initial preparation process.
 
-dir.create("data/cleaned",
+dir.create("../data/cleaned",
            recursive = TRUE,
            showWarnings = FALSE)
 
 write_csv(ratings_valid,
-          "data/cleaned/ratings_valid.csv")
+          "../data/cleaned/ratings_valid.csv")
 
 write_csv(movies_clean,
-          "data/cleaned/movies_clean.csv")
+          "../data/cleaned/movies_clean.csv")
 
 write_csv(beliefs_clean,
-          "data/cleaned/beliefs_clean.csv")
+          "../data/cleaned/beliefs_clean.csv")
 
 write_csv(recommendations_clean,
-          "data/cleaned/recommendations_clean.csv")
+          "../data/cleaned/recommendations_clean.csv")
 
 
 
