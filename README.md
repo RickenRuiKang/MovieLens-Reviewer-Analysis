@@ -48,7 +48,7 @@ For **every** script:
 |---|---|---|---|---|---|
 | 1 | `01_data_cleaning.R` | Combines the two rating files and removes missing or invalid ratings and exact duplicates. Also cleans the beliefs and recommendation data. | `data/raw/` → 4 files in `data/cleaned/` | tidyverse | a few minutes |
 | 2 | `02_EDA.R` | Exploratory analysis: rating distribution, reviewer activity and activity groups, within-movie comparison, genres, beliefs, recommender predictions. | `data/cleaned/` → plots and tables in the console | data.table, ggplot2, scales | ~1 min |
-| 3 | `03_analysis.R` | Models: activity regressions, nonlinear terms, genre interactions and the first-30-days check (details below). | `data/cleaned/` → results in the console | fixest | ~40 s |
+| 3 | `03_analysis.R` | Models: activity regressions, nonlinear terms, genre interactions, the first-30-days check and expectations before watching (details below). | `data/cleaned/` → results in the console | fixest | ~1 min |
 
 If `data/cleaned/` already contains the four cleaned files (they are also on the Google Drive), you can skip step 1.
 
@@ -62,6 +62,7 @@ If `data/cleaned/` already contains the four cleaned files (they are also on the
 | 3. Regressions | M0 (no fixed effects), M1 (movie + year FE), M1 with X² and log², M1 with activity groups, M2 (user + movie + year FE: the same reviewer over time). |
 | 4. Interactions | Experience × genre for the five most-rated genres (Drama, Comedy, Action, Thriller, Adventure). |
 | 5. Without the first 30 days | t-test of first-month vs later ratings. M1 and M2 re-estimated without each user's first 30 days. |
+| 6. Expectations before watching (B1) | Uses `beliefs_clean.csv` for the same 1,500 users and unseen movies only. Regresses the expected rating on log(1 + movies rated before answering), without FE and with movie + month FE. |
 
 Notes:
 

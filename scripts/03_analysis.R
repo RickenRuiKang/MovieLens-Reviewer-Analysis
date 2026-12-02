@@ -1,8 +1,4 @@
 ################ MMGMT 724 - Group Project - 03_analysis.R ################
-# Group #5: Yuxuan Liu, Ruikang Wang, Yiran (Lexi) Wang, Sergei Chernyshev, Junyi Wu, Zheyu Wang
-# Question: do more experienced reviewers give lower ratings to the same movie?
-# Article: Bondi, Rossi & Stevens (2025), "Research: How Top Reviewers Skew Online Ratings", HBR
-# Data: MovieLens Beliefs 2024 (Aridor et al., 2024), cleaned by 01_data_cleaning.R
 
 ################ 0. SETUP ################
 # install.packages("fixest")   # run once
@@ -207,3 +203,38 @@ coef(m2_late) * log(2)          # doubling (1 + prior ratings) -> change in star
 
 # Side by side: all ratings vs without the first 30 days
 etable(m1, m1_late, m2, m2_late)
+
+################ 6. EXPECTATIONS BEFORE WATCHING (B1) ################
+# Do experienced users expect lower ratings even BEFORE they watch a movie?
+# beliefs_clean.csv: users were asked what rating they expect to give a movie they have not seen yet.
+beliefs <- read.csv("../data/cleaned/beliefs_clean.csv")
+beliefs <- subset(beliefs, userId %in% sample_users & isSeen == 0 &
+                    userPredictRating %in% seq(0.5, 5, 0.5))   # same 1,500 users, unseen movies only
+
+View(beliefs)
+
+nrow(beliefs)
+length(unique(beliefs$userId))
+summary(beliefs$userPredictRating)
+
+# Time and month of the answer
+beliefs$time  <- as.numeric(as.POSIXct(beliefs$tstamp, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
+beliefs$month <- substr(beliefs$tstamp, 1, 7)
+
+# Experience at the moment of the answer: number of movies the user had rated BEFORE answering
+# (the same idea as prior_n in M2)
+r_b <- subset(ratings, userId %in% beliefs$userId, select = c(userId, time))
+beliefs$prior_n <- sapply(1:nrow(beliefs), function(i)
+  sum(r_b$userId == beliefs$userId[i] & r_b$time < beliefs$time[i]))
+summary(beliefs$prior_n)
+
+# B1 without fixed effects
+b1_base <- feols(userPredictRating ~ log(1 + prior_n), data = beliefs, cluster = ~userId)
+summary(b1_base)
+
+# B1 with movie FE (the SAME movie) and month FE (the same month of the survey)
+b1_fe <- feols(userPredictRating ~ log(1 + prior_n) | movieId + month, data = beliefs, cluster = ~userId)
+summary(b1_fe)
+coef(b1_fe) * log(2)            # doubling (1 + prior ratings) -> change in the expected rating
+
+etable(b1_base, b1_fe)
